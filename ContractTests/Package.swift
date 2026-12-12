@@ -1,4 +1,4 @@
-// swift-tools-version: 6.3
+// swift-tools-version: 6.4
 
 import PackageDescription
 
@@ -14,7 +14,7 @@ let package = Package(
         .iOS("18.4"),
     ],
     dependencies: [
-        .package(path: ".."),
+        .package(name: "ScrollableTabBar", path: ".."),
     ],
     targets: [
         .testTarget(

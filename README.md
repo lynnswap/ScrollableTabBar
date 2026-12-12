@@ -13,7 +13,7 @@ whose overflow items remain horizontally reachable.
 ## Requirements
 
 - iOS 18.4+
-- Swift 6.3+
+- Swift 6.4+
 
 ## State Ownership
 

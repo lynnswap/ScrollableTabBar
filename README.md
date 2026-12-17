@@ -22,7 +22,7 @@ and order, selected value, and corresponding content. `ScrollableTabBar`
 projects that selection into UIKit. Apply changes to membership, order, display
 content, and selection together with `setItems(_:selectedID:)`.
 
-See [Selection Ownership](https://lynnswap.github.io/ScrollableTabBar/documentation/scrollabletabbar/selectionownership/)
+See [Selection Ownership](https://lynns-lab.github.io/ScrollableTabBar/documentation/scrollabletabbar/selectionownership/)
 for programmatic and user-driven selection behavior.
 
 ## Quick Start
@@ -136,7 +136,7 @@ xcodebuild test \
 
 ## Documentation
 
-- [ScrollableTabBar Documentation](https://lynnswap.github.io/ScrollableTabBar/documentation/scrollabletabbar/)
+- [ScrollableTabBar Documentation](https://lynns-lab.github.io/ScrollableTabBar/documentation/scrollabletabbar/)
 
 ## License
 

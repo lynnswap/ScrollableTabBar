@@ -36,9 +36,10 @@ class SimulatorTests(unittest.TestCase):
         self.assertFalse(self.state.exists())
 
     def test_boot_failure_keeps_the_owned_identifier_for_cleanup(self):
-        with patch.object(simulator, "simctl", side_effect=[self.inventory, "owned", subprocess.CalledProcessError(1, "boot")]):
+        with patch.object(simulator, "simctl", side_effect=["owned", subprocess.CalledProcessError(1, "boot")]) as command:
             with self.assertRaises(subprocess.CalledProcessError):
-                simulator.prepare(self.state, "platform=iOS Simulator,name=iPhone 17,OS=27.0", self.environment)
+                simulator.prepare(self.state, "platform=iOS Simulator,name=iPhone 17,OS=27.3", self.environment)
+        self.assertEqual(command.call_args_list[0].args, ("create", "CI test simulator", "iPhone 17", "iOS 27.3"))
         with patch.object(simulator, "simctl") as command:
             simulator.cleanup(self.state)
         command.assert_called_once_with("delete", "owned")

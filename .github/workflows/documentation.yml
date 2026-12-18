@@ -18,7 +18,9 @@ jobs:
   build:
     name: Build DocC
     if: github.ref == 'refs/heads/main'
-    runs-on: xcode-27
+    runs-on: >-
+      ${{ github.repository_id == '1342859627' && github.repository_owner_id == '350999201' &&
+          'xcode-runnerkit-public' || 'xcode-27' }}
     timeout-minutes: 20
     permissions:
       contents: read
@@ -34,6 +36,7 @@ jobs:
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
       - name: Select Xcode 27
+        if: runner.environment == 'github-hosted'
         run: |
           xcode_app="$(find /Applications -maxdepth 1 -name 'Xcode_27*.app' -type d | sort -V | tail -n 1)"
           test -n "$xcode_app"
@@ -45,6 +48,8 @@ jobs:
         run: |
           set -euo pipefail
 
+          # Xcode expands the per-module setting in OTHER_DOCC_FLAGS.
+          # shellcheck disable=SC2016
           xcodebuild docbuild \
             -scheme ScrollableTabBar \
             -configuration Debug \
@@ -59,15 +64,28 @@ jobs:
           test -f "${docc_archive}/index.html"
           test -f "${docc_archive}/documentation/scrollabletabbar/index.html"
 
+      - name: Archive Pages artifact
+        run: |
+          COPYFILE_DISABLE=1 tar \
+            -C "$RUNNER_TEMP/ScrollableTabBar-DocC/Build/Products/Debug-iphonesimulator/ScrollableTabBar.doccarchive" \
+            -chf "$RUNNER_TEMP/artifact.tar" \
+            --exclude='.?*' \
+            .
+
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
-          path: ${{ runner.temp }}/ScrollableTabBar-DocC/Build/Products/Debug-iphonesimulator/ScrollableTabBar.doccarchive
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+          if-no-files-found: error
 
   deploy:
     name: Deploy DocC
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: >-
+      ${{ github.repository_id == '1342859627' && github.repository_owner_id == '350999201' &&
+          'xcode-runnerkit-public' || 'ubuntu-24.04' }}
     timeout-minutes: 15
     permissions:
       pages: write

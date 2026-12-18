@@ -17,13 +17,17 @@ concurrency:
 jobs:
   test:
     name: Xcode 27 Package, Contract, and Demo Tests
-    runs-on: xcode-27
+    runs-on: >-
+      ${{ github.repository_id == '1342859627' && github.repository_owner_id == '350999201' &&
+          'xcode-runnerkit-public' || 'xcode-27' }}
     timeout-minutes: 45
     env:
-      DESTINATION: 'platform=iOS Simulator,arch=arm64,name=iPhone 17,OS=27.0'
+      DESTINATION: platform=iOS Simulator,arch=arm64,name=iPhone 17,OS=${{ github.repository_id == '1342859627' && github.repository_owner_id == '350999201' && '27.3' || '27.0' }}
     steps:
       - name: Check out repository
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
 
       - name: Show build environment
         run: |

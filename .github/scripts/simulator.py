@@ -17,8 +17,11 @@ def simctl(*arguments, timeout=60, capture=False):
     subprocess.run(command, check=True, timeout=timeout)
 
 
-def prepare(state_path, destination, environment_path):
-    fields = dict(component.split("=", 1) for component in destination.split(","))
+def simulator_type(fields):
+    if "id" not in fields and "name" in fields and fields.get("OS", "latest") != "latest":
+        # A fresh VM has runtimes but may have no preconfigured devices.
+        return fields["name"], "iOS " + fields["OS"]
+
     devices = json.loads(simctl("list", "devices", "available", "--json", capture=True))["devices"]
     matches = []
     for runtime, entries in devices.items():
@@ -36,7 +39,12 @@ def prepare(state_path, destination, environment_path):
                 continue
             matches.append((tuple(map(int, version.split("."))), runtime, device))
     _, runtime, device = max(matches, key=lambda match: match[0])
-    udid = simctl("create", "CI test simulator", device["deviceTypeIdentifier"], runtime, capture=True).strip()
+    return device["deviceTypeIdentifier"], runtime
+
+
+def prepare(state_path, destination, environment_path):
+    fields = dict(component.split("=", 1) for component in destination.split(","))
+    udid = simctl("create", "CI test simulator", *simulator_type(fields), capture=True).strip()
     # Save ownership before boot so failed builds and cancellation can still clean up.
     state_path.write_text(json.dumps({"udid": udid}) + "\n")
     selected = "platform=iOS Simulator,id=" + udid
